@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Next Degree</title>
+<meta name="author" content="Christine Esoldo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F3EE;--ink:#1C1B19;--ink2:#5C5A55;--ink3:#8D8A83;--line:#DDD8CF;--card:#FFFFFF;
+--heat:#B8862B;--health:#9A4A78;--water:#2F5B8E;--heatT:#7E5B17;--healthT:#6E3255;--waterT:#23446B;
+--centre:#BDBAB2;--accent:#8C1D18}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#E9E5DE;overflow:hidden;font-family:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--bg);transform-origin:center center;overflow:hidden}
+.screen{position:absolute;inset:0;padding:120px 110px 150px;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.screen.active{opacity:1;pointer-events:auto}
+h1,h2{font-family:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.04}
+h1{font-size:132px}
+h2{font-size:76px;max-width:1700px}
+.lead{font-size:34px;line-height:1.35;color:var(--ink2);max-width:1400px;margin-top:28px}
+.lead p+p{margin-top:14px}
+.small{font-size:20px;color:var(--ink3)}
+#topbar{pointer-events:none;position:absolute;top:44px;left:110px;right:110px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;z-index:5}
+#topbar #restart{justify-self:end}
+#dots{display:flex;gap:14px}
+#dots span{width:14px;height:14px;border-radius:50%;background:var(--line)}
+#dots span.on{background:var(--ink)}
+#botbar{pointer-events:none;position:absolute;bottom:44px;left:110px;right:110px;display:flex;justify-content:space-between;align-items:flex-end;z-index:5}
+#botbar .btn,#topbar .btn{pointer-events:auto}
+.btn{font:600 26px 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;padding:22px 40px;border-radius:60px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.fill{background:var(--ink);color:var(--bg)}
+.btn[disabled]{opacity:.25;cursor:default}
+#source{font-size:16px;color:var(--ink3);max-width:1100px;line-height:1.4}
+#navbtns{display:flex;gap:16px}
+.row{display:flex;justify-content:space-between;margin-top:56px}
+.cityfig{display:flex;flex-direction:column;align-items:center;gap:14px}
+.cityfig .nm{font-size:28px;font-weight:500}
+.legend{display:flex;gap:34px;align-items:center;font-size:20px;color:var(--ink2);margin-top:30px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:10px}
+#s0 h1{margin-top:0}
+#s0 .lead{font-size:34px;color:var(--ink);margin-top:20px}
+#s0 .go{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);font-size:32px;padding:28px 60px}
+.twocol{display:flex;gap:80px;margin-top:40px}
+#zoomwrap{flex:1}
+.tiles{display:flex;gap:28px;margin-top:56px}
+.tile{flex:1;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:30px 24px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;text-align:center}
+.tile:hover{border-color:var(--ink)}
+.tile .nm{font:600 38px 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif}
+.tile .sp{font-size:20px;color:var(--ink2)}
+.tile .num{font-size:22px;color:var(--ink)}
+.charmslot{width:64px;height:64px;border-radius:50%;border:2px dashed var(--ink3);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink3)}
+#s5b{padding-top:110px}
+#s5b h2{font-size:84px}
+.ringbtns{display:flex;gap:14px;margin-top:22px}
+.ringbtns button{font:600 24px 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;padding:14px 30px;border-radius:40px;border:2px solid var(--ink);background:transparent;cursor:pointer;color:var(--ink)}
+.ringbtns button.on{background:var(--ink);color:var(--bg)}
+.allcities{font:600 26px 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;color:var(--ink);background:none;border:none;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.howto{font:600 20px 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;color:var(--ink);background:none;border:none;padding:0 0 0 10px;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+#keyOverlay{position:absolute;inset:0;background:rgba(28,27,25,.45);z-index:20;display:none;align-items:center;justify-content:center}
+#keyOverlay.on,.ovl.on{display:flex}
+.ovl{position:absolute;inset:0;background:rgba(28,27,25,.45);z-index:20;display:none;align-items:center;justify-content:center}
+.kpanel{background:var(--bg);border-radius:32px;padding:44px 56px 40px;width:1500px}
+.khead{display:flex;justify-content:space-between;align-items:center}
+.kt{font:700 44px 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.02em}
+.subhead{font:700 34px 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.01em;margin-top:44px}
+.endgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;margin-top:60px}
+.endgrid .cityfig .nm{font-size:20px;margin-top:2px}
+.helper{position:relative;z-index:3;font-size:20px;color:var(--ink3);margin-top:14px}
+#cityLeft{position:absolute;left:30px;top:300px;width:950px;height:680px}
+#cityRight{position:absolute;left:1000px;top:150px;width:810px;display:flex;flex-direction:column;gap:18px}
+.numcard{background:var(--card);border-radius:20px;padding:20px 28px;border:1px solid var(--line)}
+.numcard .v{font:600 44px 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif}
+.numcard .l{font-size:19px;color:var(--ink2);margin-top:4px}
+.panel{border-radius:20px;padding:22px 28px;border:2px solid var(--line);background:var(--card)}
+.panel .k{font-size:24px;font-weight:600;color:var(--ink)}
+.agreeBtn{position:absolute;left:0;top:150px;width:100%;height:220px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:32px 40px;border-radius:28px;border:2px dashed var(--ink3);background:var(--card);cursor:pointer;text-align:left;font-family:inherit}
+.agreeBtn:hover{border-color:var(--ink)}
+.agreeBtn .q{font-size:36px;font-weight:700;line-height:1.15;color:var(--ink)}
+.agreeBtn .s{font-size:22px;color:var(--ink2)}
+.panel .t{font-size:22px;line-height:1.4;margin-top:8px}
+.panel .t b{font-weight:600}
+#speciesPanel{border-color:var(--ink)}
+.gap{margin-top:40px}
+.ctatiles{display:flex;gap:30px;margin-top:60px}
+.cta{flex:1;background:var(--card);border-radius:28px;padding:36px 38px;border:2px solid var(--line);min-height:380px;display:flex;flex-direction:column;gap:16px}
+.cta .h{font:700 40px 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif}
+.cta .b{font-size:24px;line-height:1.4;color:var(--ink2)}
+.cta .w{margin-top:auto;font-size:18px;color:var(--ink3)}
+.collectrow{display:flex;gap:30px;margin-top:36px}
+.collectrow .collect{margin-top:0;flex:1.35}
+.collectrow .collect.web{flex:1;background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.collectrow .collect.web .qr{background:var(--bg);border:1px solid var(--line)}
+.collect{display:flex;align-items:center;justify-content:space-between;margin-top:36px;background:var(--ink);color:var(--bg);border-radius:28px;padding:28px 40px}
+.collect .t{font:600 38px 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif}
+.collect .s{font-size:20px;opacity:.8;margin-top:6px}
+.qr{width:120px;height:120px;background:var(--bg);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:14px}
+svg text{font-family:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif}
+.wlabel{cursor:pointer}
+.wlabel:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="agreeOverlay" class="ovl"><div class="kpanel"><div class="khead"><div class="kt">How often all three models agree</div><button class="btn" id="agreeClose" style="padding:12px 28px;font-size:20px">Close</button></div><div class="small" style="font-size:22px;margin-top:10px;color:var(--ink2)">Share of hazards, across all five cities, where all three climate models change in the same direction.</div><div id="agree" style="margin-top:20px"></div></div></div>
+  <div id="keyOverlay"><div class="kpanel"><div class="khead"><div class="kt">How to read this chart</div><button class="btn" id="keyClose" style="padding:12px 28px;font-size:20px">Close</button></div><div id="key2"></div></div></div>
+  <div id="topbar"><div></div><div id="dots"></div><button class="btn" id="restart" style="padding:12px 28px;font-size:20px">Start over</button></div>
+
+  <section class="screen" id="s0">
+    <h1>The Next Degree</h1>
+    <div class="lead"><p>Climate change is happening, and in some cases, we're seeing it move faster than we thought. Still, there are pledges and policies in place to slow it down, as long as those promises are kept.</p><p style="margin-top:28px;font-weight:600">What would a warming planet mean for our cities in Australia?</p></div>
+    <div class="row" id="row0"></div>
+    <button class="btn fill go" id="begin">Touch to begin</button>
+  </section>
+
+  <section class="screen" id="s1">
+    <h2>We're already near 1.5°C.</h2>
+    <div class="lead"><p>The grey centre is the recent past, over, done, unchangeable. The first ring is about where the world is now.</p></div>
+    <h3 class="subhead">How to read the charts</h3>
+    <div id="key1" style="margin-top:8px"></div>
+  </section>
+
+  <section class="screen" id="s2">
+    <h2>November 2026 was the first month on record above 2°C.</h2>
+    <div class="lead"><p>It averaged 2.05°C above preindustrial. We didn't expect to see a month like this yet. One month is weather, not climate, but it's a warning of where the climate is heading.</p></div>
+    <div class="twocol">
+      <div id="zoomwrap"></div>
+      <div style="width:420px;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center">
+        <button class="btn fill" id="zoomBtn">Zoom out</button>
+        <div class="small" id="zoomNote" style="text-align:center;max-width:380px">One month at 2°C is weather. A decade at 2°C is a climate. Each ring in the sunburst is a decade.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s3">
+    <h2>At 1.5°C and 2°C, the models don't agree on what changes.</h2>
+    <div class="lead"><p>You may not see much change in your city at these temperatures given normal year-to-year swings.</p></div>
+    <div class="row" id="row3"></div>
+    <div class="legend" id="leg3"></div>
+  </section>
+
+  <section class="screen" id="s4">
+    <h2>At 3°C, things start to change.</h2>
+    <div class="lead"><p>We'll see more hot days, more air-con use, more mosquito-friendly days in every city. Rain is still unclear at this temperature.</p></div>
+    <div style="display:flex;gap:60px;align-items:flex-end;margin-top:40px">
+      <div id="row4" style="display:flex;gap:26px"></div>
+      <div id="agreeWrap" style="width:560px;height:430px;position:relative"><button class="agreeBtn" id="agreeBtn"><span class="q">How often do the models agree?</span><span class="s">Tap to see the chart</span></button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s5a">
+    <h2>Every city changes differently. Explore yours.</h2>
+    <div class="helper" style="font-size:24px;margin-top:18px">Tap a city to explore it. Come back here to compare others. Tap Next when you're done.</div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="screen" id="s5b">
+    <div style="display:flex;align-items:baseline;gap:36px"><h2 id="cityName">Sydney</h2><button class="allcities" id="allCities">← Back to all cities</button></div>
+    <div class="ringbtns" id="ringBtns"></div>
+    <div class="helper">Tap a ring to see that world. Tap a hazard to see what it means. <button class="howto" id="howBtn">How to read this chart</button></div>
+    <div id="cityLeft"></div>
+    <div id="cityRight">
+      <div class="numcard"><div class="v" id="n0"></div><div class="l" id="l0"></div></div>
+      <div class="numcard"><div class="v" id="n1"></div><div class="l" id="l1"></div></div>
+      <div class="numcard"><div class="v" id="n2"></div><div class="l" id="l2"></div></div>
+      <div class="panel" id="hazPanel"><div class="t" id="hazText" style="margin-top:0">Tap a hazard name around the sunburst.</div></div>
+      <div class="panel" id="speciesPanel"><div class="k" id="spKey">What it means for our ecosystem</div><div class="t" id="spText"></div></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s6a">
+    <div style="display:flex;gap:70px;margin-top:10px">
+      <div style="width:640px;flex:none"><div id="endFig" class="endgrid"></div><div class="small" style="text-align:center;margin-top:6px">All five cities at 2°C. The dashed outer ring is 3°C.</div></div>
+      <div style="flex:1">
+        <h2 style="font-size:60px">The outer ring isn't written yet, but we're in a precarious place.</h2>
+        <div class="lead" style="font-size:28px">
+          <p>Current policies lead to about 2.7–2.8°C. If the world keeps these pledges intact, the world warms by 2.1°C.</p>
+          <p>In November, COP31, with Australia presiding over the negotiations, ended without an overall agreement.</p>
+        </div>
+        <div class="gap"><div style="font-size:24px;font-weight:600;color:var(--ink)">What Australia is doing</div><div id="gapChart"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s6b">
+    <h2>What can you do?</h2>
+    <div class="ctatiles">
+      <div class="cta"><div class="h">Talk about it.</div><div class="b">Show someone your city. Conversations with friends and family help people understand the science, and lead to more conversations.</div><div class="w">Start with the people you already talk to.</div></div>
+      <div class="cta"><div class="h">Tell your MP.</div><div class="b">Tell your federal MP what you think about the 2035 gap: a target of 62–70% below 2005, and a projection of 48%.</div><div class="w">Find your MP on the Parliament of Australia website.</div></div>
+      <div class="cta" id="ctaSpecies"><div class="h">Look after local wildlife.</div><div class="b">Penguins, flying-foxes, cockatoos, koalas and river red gums are already feeling the heat. Local groups in every city need volunteers and support.</div><div class="w">Find a group near you on the website.</div></div>
+    </div>
+    <div class="collectrow"><div class="collect"><div><div class="t">Collect your takeaway card and bag charm before you leave.</div><div class="s">Bag charms available while supplies last.</div></div></div><div class="collect web"><div><div class="t">Learn more on our website.</div><div class="s">Scan the code.</div></div><div class="qr">QR</div></div></div>
+  </section>
+
+  <div id="botbar"><div id="source"></div><div id="navbtns"><button class="btn" id="back">Back</button><button class="btn fill" id="next">Next</button></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+const DATA={"cities": [{"name": "Perth", "lat": -31.9452, "lon": 115.8451, "charm": "Carnaby's black cockatoo"}, {"name": "Adelaide", "lat": -34.8775, "lon": 138.5959, "charm": "River red gum leaf"}, {"name": "Melbourne", "lat": -37.8556, "lon": 145.0747, "charm": "Little penguin"}, {"name": "Sydney", "lat": -33.8512, "lon": 151.0668, "charm": "Grey-headed flying-fox"}, {"name": "Brisbane", "lat": -27.4902, "lon": 153.049, "charm": "Koala"}], "hazards": [{"key": "Tmax_highest", "label": "Hottest day of the year", "group": "heat", "unit": "\u00b0C"}, {"key": "Tmax35_days", "label": "Days above 35\u00b0C", "group": "heat", "unit": "days"}, {"key": "Tmax40_days", "label": "Days above 40\u00b0C", "group": "heat", "unit": "days"}, {"key": "Tmax95pctl_days", "label": "Unusually hot days", "group": "heat", "unit": "days"}, {"key": "CDD21", "label": "Cooling demand", "group": "heat", "unit": "degree-days"}, {"key": "heatwave_count", "label": "Heatwaves per year", "group": "heat", "unit": "count"}, {"key": "heatwave_duration", "label": "Longest heatwave", "group": "heat", "unit": "days"}, {"key": "malaria_days", "label": "Malaria-mosquito days", "group": "health", "unit": "days"}, {"key": "arbovirus_days", "label": "Arbovirus-mosquito days", "group": "health", "unit": "days"}, {"key": "drought_days", "label": "Drought days", "group": "water", "unit": "days"}, {"key": "pr_highest", "label": "Wettest day", "group": "water", "unit": "mm"}, {"key": "pr90pctl_days", "label": "Heavy-rain days", "group": "water", "unit": "days"}, {"key": "landsliderisk_days", "label": "Landslide-risk days", "group": "water", "unit": "days"}], "scale": {"Tmax_highest": 3.58, "Tmax35_days": 5.65, "Tmax40_days": 1.03, "Tmax95pctl_days": 22.35, "CDD21": 168.52, "heatwave_count": 2.13, "heatwave_duration": 6.67, "malaria_days": 28.28, "arbovirus_days": 17.73, "drought_days": 24.36, "pr_highest": 7.13, "pr90pctl_days": 5.24, "landsliderisk_days": 2.19}, "values": {"Adelaide": {"CDD21": {"base": 233.03, "l15": 244.73, "d15": 11.7, "agree15": true, "l20": 254.31, "d20": 21.28, "agree20": true, "l30": 300.29, "d30": 67.26, "agree30": true}, "Tmax35_days": {"base": 3.5, "l15": 3.81, "d15": 0.31, "agree15": true, "l20": 4.4, "d20": 0.9, "agree20": false, "l30": 4.64, "d30": 1.14, "agree30": true}, "Tmax40_days": {"base": 0.0, "l15": 0.0, "d15": 0.0, "agree15": false, "l20": 0.0, "d20": 0.0, "agree20": false, "l30": 0.5, "d30": 0.5, "agree30": false}, "Tmax95pctl_days": {"base": 30.93, "l15": 32.31, "d15": 1.38, "agree15": false, "l20": 31.26, "d20": 0.33, "agree20": false, "l30": 37.6, "d30": 6.67, "agree30": true}, "Tmax_highest": {"base": 37.69, "l15": 37.43, "d15": -0.26, "agree15": false, "l20": 37.2, "d20": -0.49, "agree20": false, "l30": 38.61, "d30": 0.92, "agree30": false}, "arbovirus_days": {"base": 13.27, "l15": 13.28, "d15": 0.01, "agree15": true, "l20": 14.41, "d20": 1.14, "agree20": true, "l30": 18.43, "d30": 5.16, "agree30": true}, "drought_days": {"base": 176.59, "l15": 175.28, "d15": -1.31, "agree15": false, "l20": 200.95, "d20": 24.36, "agree20": true, "l30": 192.73, "d30": 16.14, "agree30": true}, "heatwave_count": {"base": 3.83, "l15": 4.49, "d15": 0.66, "agree15": false, "l20": 4.5, "d20": 0.67, "agree20": false, "l30": 5.81, "d30": 1.98, "agree30": true}, "heatwave_duration": {"base": 5.93, "l15": 5.96, "d15": 0.03, "agree15": false, "l20": 6.01, "d20": 0.08, "agree20": false, "l30": 5.82, "d30": -0.11, "agree30": false}, "landsliderisk_days": {"base": 15.74, "l15": 16.56, "d15": 0.82, "agree15": true, "l20": 14.09, "d20": -1.65, "agree20": false, "l30": 15.8, "d30": 0.06, "agree30": false}, "malaria_days": {"base": 34.44, "l15": 34.92, "d15": 0.48, "agree15": true, "l20": 40.03, "d20": 5.59, "agree20": true, "l30": 41.14, "d30": 6.7, "agree30": true}, "pr90pctl_days": {"base": 35.69, "l15": 36.43, "d15": 0.74, "agree15": false, "l20": 33.93, "d20": -1.76, "agree20": true, "l30": 33.97, "d30": -1.72, "agree30": false}, "pr_highest": {"base": 25.18, "l15": 26.13, "d15": 0.95, "agree15": false, "l20": 27.35, "d20": 2.17, "agree20": false, "l30": 24.87, "d30": -0.31, "agree30": false}}, "Brisbane": {"CDD21": {"base": 412.75, "l15": 444.78, "d15": 32.03, "agree15": true, "l20": 444.75, "d20": 32.0, "agree20": true, "l30": 581.27, "d30": 168.52, "agree30": true}, "Tmax35_days": {"base": 2.54, "l15": 2.15, "d15": -0.39, "agree15": true, "l20": 2.28, "d20": -0.26, "agree20": false, "l30": 3.04, "d30": 0.5, "agree30": false}, "Tmax40_days": {"base": 0.0, "l15": 0.0, "d15": 0.0, "agree15": false, "l20": 0.0, "d20": 0.0, "agree20": false, "l30": 0.0, "d30": 0.0, "agree30": false}, "Tmax95pctl_days": {"base": 34.58, "l15": 38.9, "d15": 4.32, "agree15": true, "l20": 37.14, "d20": 2.56, "agree20": false, "l30": 56.93, "d30": 22.35, "agree30": true}, "Tmax_highest": {"base": 34.34, "l15": 34.57, "d15": 0.23, "agree15": true, "l20": 35.14, "d20": 0.8, "agree20": true, "l30": 35.34, "d30": 1.0, "agree30": true}, "arbovirus_days": {"base": 9.4, "l15": 10.8, "d15": 1.4, "agree15": true, "l20": 8.81, "d20": -0.59, "agree20": false, "l30": 27.13, "d30": 17.73, "agree30": true}, "drought_days": {"base": 146.69, "l15": 147.15, "d15": 0.46, "agree15": false, "l20": 145.9, "d20": -0.79, "agree20": false, "l30": 145.68, "d30": -1.01, "agree30": false}, "heatwave_count": {"base": 4.87, "l15": 5.94, "d15": 1.07, "agree15": true, "l20": 5.55, "d20": 0.68, "agree20": true, "l30": 7.0, "d30": 2.13, "agree30": true}, "heatwave_duration": {"base": 6.95, "l15": 8.97, "d15": 2.02, "agree15": false, "l20": 6.52, "d20": -0.43, "agree20": false, "l30": 13.62, "d30": 6.67, "agree30": true}, "landsliderisk_days": {"base": 18.91, "l15": 17.62, "d15": -1.29, "agree15": false, "l20": 16.87, "d20": -2.04, "agree20": false, "l30": 18.52, "d30": -0.39, "agree30": false}, "malaria_days": {"base": 102.14, "l15": 110.6, "d15": 8.46, "agree15": true, "l20": 110.63, "d20": 8.49, "agree20": true, "l30": 130.42, "d30": 28.28, "agree30": true}, "pr90pctl_days": {"base": 42.59, "l15": 39.94, "d15": -2.65, "agree15": false, "l20": 41.89, "d20": -0.7, "agree20": false, "l30": 39.71, "d30": -2.88, "agree30": true}, "pr_highest": {"base": 48.64, "l15": 53.01, "d15": 4.37, "agree15": false, "l20": 51.27, "d20": 2.63, "agree20": false, "l30": 45.82, "d30": -2.82, "agree30": false}}, "Melbourne": {"CDD21": {"base": 105.95, "l15": 109.85, "d15": 3.9, "agree15": true, "l20": 118.75, "d20": 12.8, "agree20": true, "l30": 158.03, "d30": 52.08, "agree30": true}, "Tmax35_days": {"base": 3.06, "l15": 3.37, "d15": 0.31, "agree15": true, "l20": 3.42, "d20": 0.36, "agree20": false, "l30": 4.7, "d30": 1.64, "agree30": true}, "Tmax40_days": {"base": 1.03, "l15": 0.0, "d15": -1.03, "agree15": false, "l20": 0.0, "d20": -1.03, "agree20": false, "l30": 1.03, "d30": 0.0, "agree30": false}, "Tmax95pctl_days": {"base": 31.58, "l15": 32.24, "d15": 0.66, "agree15": false, "l20": 33.73, "d20": 2.15, "agree20": true, "l30": 35.02, "d30": 3.44, "agree30": true}, "Tmax_highest": {"base": 36.7, "l15": 36.7, "d15": 0.0, "agree15": false, "l20": 36.8, "d20": 0.1, "agree20": false, "l30": 38.33, "d30": 1.63, "agree30": true}, "arbovirus_days": {"base": 4.4, "l15": 4.95, "d15": 0.55, "agree15": true, "l20": 5.84, "d20": 1.44, "agree20": true, "l30": 8.5, "d30": 4.1, "agree30": true}, "drought_days": {"base": 121.84, "l15": 118.94, "d15": -2.9, "agree15": false, "l20": 127.74, "d20": 5.9, "agree20": true, "l30": 138.35, "d30": 16.51, "agree30": true}, "heatwave_count": {"base": 4.0, "l15": 4.11, "d15": 0.11, "agree15": true, "l20": 4.64, "d20": 0.64, "agree20": true, "l30": 3.73, "d30": -0.27, "agree30": false}, "heatwave_duration": {"base": 6.29, "l15": 5.03, "d15": -1.26, "agree15": true, "l20": 5.94, "d20": -0.35, "agree20": false, "l30": 5.44, "d30": -0.85, "agree30": true}, "landsliderisk_days": {"base": 19.15, "l15": 18.7, "d15": -0.45, "agree15": false, "l20": 17.57, "d20": -1.58, "agree20": false, "l30": 16.96, "d30": -2.19, "agree30": true}, "malaria_days": {"base": 18.01, "l15": 18.41, "d15": 0.4, "agree15": false, "l20": 22.14, "d20": 4.13, "agree20": true, "l30": 24.87, "d30": 6.86, "agree30": true}, "pr90pctl_days": {"base": 37.93, "l15": 37.62, "d15": -0.31, "agree15": false, "l20": 32.69, "d20": -5.24, "agree20": false, "l30": 34.35, "d30": -3.58, "agree30": true}, "pr_highest": {"base": 35.68, "l15": 32.63, "d15": -3.05, "agree15": false, "l20": 30.64, "d20": -5.04, "agree20": false, "l30": 32.79, "d30": -2.89, "agree30": false}}, "Perth": {"CDD21": {"base": 457.81, "l15": 456.84, "d15": -0.97, "agree15": false, "l20": 451.87, "d20": -5.94, "agree20": false, "l30": 548.92, "d30": 91.11, "agree30": true}, "Tmax35_days": {"base": 9.87, "l15": 9.74, "d15": -0.13, "agree15": false, "l20": 9.89, "d20": 0.02, "agree20": false, "l30": 12.18, "d30": 2.31, "agree30": true}, "Tmax40_days": {"base": 0.5, "l15": 1.03, "d15": 0.53, "agree15": false, "l20": 1.03, "d20": 0.53, "agree20": false, "l30": 0.5, "d30": 0.0, "agree30": false}, "Tmax95pctl_days": {"base": 39.86, "l15": 40.46, "d15": 0.6, "agree15": false, "l20": 46.31, "d20": 6.45, "agree20": false, "l30": 54.38, "d30": 14.52, "agree30": true}, "Tmax_highest": {"base": 37.42, "l15": 37.41, "d15": -0.01, "agree15": false, "l20": 37.82, "d20": 0.4, "agree20": true, "l30": 38.21, "d30": 0.79, "agree30": true}, "arbovirus_days": {"base": 27.05, "l15": 28.76, "d15": 1.71, "agree15": false, "l20": 30.22, "d20": 3.17, "agree20": true, "l30": 38.42, "d30": 11.37, "agree30": false}, "drought_days": {"base": 195.79, "l15": 174.49, "d15": -21.3, "agree15": false, "l20": 192.99, "d20": -2.8, "agree20": false, "l30": 182.76, "d30": -13.03, "agree30": false}, "heatwave_count": {"base": 5.03, "l15": 5.38, "d15": 0.35, "agree15": false, "l20": 5.87, "d20": 0.84, "agree20": false, "l30": 7.07, "d30": 2.04, "agree30": true}, "heatwave_duration": {"base": 10.19, "l15": 9.65, "d15": -0.54, "agree15": true, "l20": 7.95, "d20": -2.24, "agree20": true, "l30": 9.15, "d30": -1.04, "agree30": true}, "landsliderisk_days": {"base": 19.44, "l15": 18.39, "d15": -1.05, "agree15": false, "l20": 20.02, "d20": 0.58, "agree20": false, "l30": 20.26, "d30": 0.82, "agree30": false}, "malaria_days": {"base": 71.19, "l15": 75.54, "d15": 4.35, "agree15": true, "l20": 77.84, "d20": 6.65, "agree20": true, "l30": 80.91, "d30": 9.72, "agree30": true}, "pr90pctl_days": {"base": 63.62, "l15": 65.17, "d15": 1.55, "agree15": true, "l20": 64.58, "d20": 0.96, "agree20": true, "l30": 63.91, "d30": 0.29, "agree30": false}, "pr_highest": {"base": 34.91, "l15": 35.29, "d15": 0.38, "agree15": false, "l20": 34.28, "d20": -0.63, "agree20": false, "l30": 36.99, "d30": 2.08, "agree30": false}}, "Sydney": {"CDD21": {"base": 162.65, "l15": 165.71, "d15": 3.06, "agree15": true, "l20": 201.06, "d20": 38.41, "agree20": true, "l30": 280.87, "d30": 118.22, "agree30": true}, "Tmax35_days": {"base": 2.9, "l15": 2.74, "d15": -0.16, "agree15": false, "l20": 3.58, "d20": 0.68, "agree20": false, "l30": 8.55, "d30": 5.65, "agree30": true}, "Tmax40_days": {"base": 0.0, "l15": 0.0, "d15": 0.0, "agree15": false, "l20": 0.0, "d20": 0.0, "agree20": false, "l30": 0.0, "d30": 0.0, "agree30": false}, "Tmax95pctl_days": {"base": 28.0, "l15": 29.47, "d15": 1.47, "agree15": true, "l20": 29.94, "d20": 1.94, "agree20": true, "l30": 45.63, "d30": 17.63, "agree30": true}, "Tmax_highest": {"base": 34.12, "l15": 34.74, "d15": 0.62, "agree15": false, "l20": 35.32, "d20": 1.2, "agree20": true, "l30": 37.7, "d30": 3.58, "agree30": true}, "arbovirus_days": {"base": 7.48, "l15": 7.62, "d15": 0.14, "agree15": false, "l20": 8.89, "d20": 1.41, "agree20": true, "l30": 12.84, "d30": 5.36, "agree30": true}, "drought_days": {"base": 129.49, "l15": 123.97, "d15": -5.52, "agree15": true, "l20": 140.73, "d20": 11.24, "agree20": false, "l30": 142.03, "d30": 12.54, "agree30": false}, "heatwave_count": {"base": 3.16, "l15": 2.95, "d15": -0.21, "agree15": false, "l20": 4.24, "d20": 1.08, "agree20": true, "l30": 4.52, "d30": 1.36, "agree30": true}, "heatwave_duration": {"base": 4.49, "l15": 5.13, "d15": 0.64, "agree15": false, "l20": 5.12, "d20": 0.63, "agree20": false, "l30": 6.01, "d30": 1.52, "agree30": true}, "landsliderisk_days": {"base": 18.09, "l15": 18.74, "d15": 0.65, "agree15": false, "l20": 16.69, "d20": -1.4, "agree20": true, "l30": 16.55, "d30": -1.54, "agree30": false}, "malaria_days": {"base": 33.84, "l15": 35.04, "d15": 1.2, "agree15": true, "l20": 43.32, "d20": 9.48, "agree20": true, "l30": 55.12, "d30": 21.28, "agree30": true}, "pr90pctl_days": {"base": 36.99, "l15": 38.04, "d15": 1.05, "agree15": true, "l20": 33.29, "d20": -3.7, "agree20": true, "l30": 33.99, "d30": -3.0, "agree30": true}, "pr_highest": {"base": 43.4, "l15": 50.53, "d15": 7.13, "agree15": false, "l20": 47.24, "d20": 3.84, "agree20": false, "l30": 43.89, "d30": 0.49, "agree30": false}}}};
+const CITIES=['Perth','Adelaide','Melbourne','Sydney','Brisbane'];
+const SHORT={Tmax_highest:'Hottest day',Tmax35_days:'Days ≥35°C',Tmax40_days:'Days ≥40°C',Tmax95pctl_days:'Unusually hot days',CDD21:'Cooling demand',heatwave_count:'Heatwaves',heatwave_duration:'Longest heatwave',malaria_days:'Malaria mosquitoes',arbovirus_days:'Dengue & Zika mosquitoes',drought_days:'Drought days',pr_highest:'Wettest day',pr90pctl_days:'Heavy-rain days',landsliderisk_days:'Landslide risk'};
+const DEF={Tmax_highest:'The single highest temperature of the year.',Tmax35_days:'Days reaching 35°C or more, a widely used limit for human heat tolerance.',Tmax40_days:'Days reaching 40°C or more, the rated limit for many electrical transformers.',Tmax95pctl_days:"Days hotter than this city's usual hottest 5%.",CDD21:'How hard air-conditioning has to work over a year (degree-days above 21°C).',heatwave_count:"Heatwaves a year: 3+ days in a row above this city's usual hottest 10%.",heatwave_duration:"Length in days of the year's longest heatwave.",malaria_days:'Days averaging 22.9–27.8°C, warm enough for malaria mosquitoes to thrive. Temperature only, not disease.',arbovirus_days:'Days averaging 26–29°C, ideal for mosquitoes that carry dengue, Zika and chikungunya. Temperature only.',drought_days:"Days far drier than this city's normal.",pr_highest:'The most rain to fall in one day of the year.',pr90pctl_days:"Days with more rain than this city's usual wettest 10%.",landsliderisk_days:"Days of prolonged heavy rain above this city's usual top 5%, in landslide-prone areas."};
+const UNIT={Tmax_highest:'°C',CDD21:'degree-days',pr_highest:'mm',heatwave_count:'a year'};
+const GC={heat:'#B8862B',health:'#9A4A78',water:'#2F5B8E'},GT={heat:'#7E5B17',health:'#6E3255',water:'#23446B'};
+const SPECIES={
+ Melbourne:{sp:'Little penguin',key:'Tmax35_days',panel:'Little penguins start to overheat when their burrows reach 35°C. In 2019, hundreds died at Phillip Island after several days above 35°C, the worst heat-related loss on record.',act:'Support or volunteer with the people protecting penguin colonies from heat.',where:'Earthcare St Kilda · Penguin Foundation, Phillip Island'},
+ Sydney:{sp:'Grey-headed flying-fox',key:'Tmax_highest',panel:'Flying-foxes die in large numbers when the air reaches 42°C. In the 2019–20 summer, at least 72,175 died in heat events across the grey-headed flying-fox’s range.',act:'In a heatwave, never touch a flying-fox. If you see them panting or climbing down roost trees, call a licensed wildlife rescue.',where:'IFAW Wildlife Rescue app'},
+ Perth:{sp:"Carnaby's black cockatoo",key:'heatwave_count',panel:"In January 2010, at least 208 endangered Carnaby's cockatoos died in a single day of extreme heat in southern WA. Hotter, drier conditions are expected to shrink their range further.",act:'Count them, and plant their food.',where:"BirdLife Australia Great Cocky Count · Keep Carnaby's Flying"},
+ Brisbane:{sp:'Koala',key:'heatwave_duration',panel:"Koala hospital admissions and deaths rise after a week of hot days. Modelling shows much of Queensland's koala habitat becoming too hot and dry by 2070.",act:'Plant koala food trees, and report the koalas you see.',where:'Brisbane City Council Free Native Plants · QWildlife app'},
+ Adelaide:{sp:'River red gum',key:'drought_days',panel:'River red gums need flooding at least every seven years or so. In the Millennium Drought, more than 70% of red gum stands in the Murray-Darling Basin were in poor health or dead.',act:"Join a local group restoring red gum woodlands along Adelaide's rivers.",where:"Green Adelaide · Find Your Local Group"}};
+const SOURCES={s0:'Copernicus Climate Change Service, ERA5 (2026); Climate Action Tracker (Nov 2026).',s1:'WRI, City-scale climate hazards at 1.5°C, 2.0°C and 3.0°C (Wong & Mackres 2024). Centre: 1995–2014 average.',s2:'Copernicus Climate Change Service, ERA5, November 2026 (preliminary). WRI warming levels are 10-year windows.',s3:'WRI City-scale climate hazards; three models per city. Hatched = the models disagree on direction.',s4:'WRI City-scale climate hazards. Agreement = all three models change in the same direction.',s5a:'WRI City-scale climate hazards, median of three models.',s5b:'WRI City-scale climate hazards (Wong & Mackres 2024). Species sources listed on the website.',s6a:'Climate Action Tracker (Nov 2026); UNEP Emissions Gap Report 2026; Australian Government emissions projections (26 Nov 2026); UN News (22 Nov 2026).',s6b:'Goldberg et al. (2019), PNAS. Local programs listed on the website.'};
+const ORDER=['s0','s2','s1','s3','s4','s5a','s6a','s6b'];
+const H=DATA.hazards, KEYS=H.map(h=>h.key), V=DATA.values;
+const LV=['15','20','30'];
+const MAX={};KEYS.forEach(k=>{MAX[k]=d3.max(CITIES,c=>d3.max(LV,l=>Math.abs(V[c][k]['d'+l])))||1});
+const pos=d3.interpolateLab('#E9E5DD','#EE8A63'),pos2=d3.interpolateLab('#EE8A63','#8C1D18'),neg=d3.interpolateLab('#E9E5DD','#1F8A80');
+const col=t=>t>=0?(t<.5?pos(t*2):pos2((t-.5)*2)):neg(Math.min(1,-t));
+const N=KEYS.length,DA=2*Math.PI/N;
+const ang=i=>(i+.5)*DA;
+let uid=0;
+function fmt(v,k){return k==='CDD21'?Math.round(v).toLocaleString():(Math.round(v*10)/10).toString()}
+
+function sunburst(container,city,level,o={}){
+ const S=o.size||240,R=S/2-(o.labels?0:4),pad=o.labels?o.pad||175:0;
+ const W=S+pad*2,id='h'+(uid++);
+ const svg=d3.select(container).append('svg').attr('width',o.w||W).attr('height',o.h||W).attr('viewBox',`0 0 ${W} ${W}`);
+ const p=svg.append('defs').append('pattern').attr('id',id).attr('width',7).attr('height',7).attr('patternUnits','userSpaceOnUse').attr('patternTransform','rotate(45)');
+ p.append('line').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',7).attr('stroke','rgba(28,27,25,.5)').attr('stroke-width',1.6);
+ const g=svg.append('g').attr('transform',`translate(${W/2},${W/2})`);
+ const r0=R*.3,rw=(R-r0)/3,arc=d3.arc();
+ const wedges=g.append('g'),hat=g.append('g'),hl=g.append('g');
+ g.append('circle').attr('r',r0-3).attr('fill','#BDBAB2');
+ const state={level,city,svg,g,hl,id};
+ state.draw=function(lv,c){state.level=lv;state.city=c||state.city;const cells=[];
+  KEYS.forEach((k,i)=>LV.forEach((l,j)=>{const x=V[state.city][k];cells.push({i,j,k,on:j<lv,t:x['d'+l]/MAX[k],ag:x['agree'+l]})}));
+  const ar=d=>arc({innerRadius:r0+d.j*rw,outerRadius:r0+(d.j+1)*rw,startAngle:d.i*DA,endAngle:(d.i+1)*DA});
+  wedges.selectAll('path').data(cells).join('path').attr('d',ar).attr('stroke','#F6F3EE').attr('stroke-width',S>400?2.5:1.5)
+   .attr('fill',d=>d.on?col(d.t):'rgba(0,0,0,0)')
+   .attr('stroke-dasharray',d=>(!d.on&&o.dashed&&d.j===2)?'6 5':null)
+   .style('stroke',d=>d.on?'#F6F3EE':(o.dashed&&d.j===2?'#8D8A83':'#D3CEC4'));
+  hat.selectAll('path').data(cells.filter(d=>d.on&&!d.ag)).join('path').attr('d',ar).attr('fill',`url(#${id})`).attr('pointer-events','none');
+ };
+ if(o.labels){
+  const Ra=R+12;
+  [['heat',0,6],['health',7,8],['water',9,12]].forEach(([k,a,b])=>g.append('path').attr('d',arc({innerRadius:Ra,outerRadius:Ra+6,startAngle:a*DA+.03,endAngle:(b+1)*DA-.03})).attr('fill',GC[k]));
+  H.forEach((h,i)=>{const m=ang(i),Rl=Ra+22,x=Rl*Math.sin(m),y=-Rl*Math.cos(m),c=Math.abs(x)<10;
+   const t=g.append('text').attr('class','wlabel').attr('x',x).attr('y',y).attr('dy',c?(y<0?'-0.2em':'0.9em'):'0.35em')
+    .attr('text-anchor',c?'middle':(x>0?'start':'end')).attr('font-size',o.fs||22).attr('font-weight',600).attr('fill',GT[h.group])
+    .style('text-decoration','underline').style('text-decoration-color','rgba(0,0,0,.25)').text(SHORT[h.key]);
+   if(o.onLabel)t.on('click',()=>o.onLabel(h.key,i));});
+ }
+ state.highlight=function(i){hl.selectAll('*').remove();if(i==null)return;hl.append('path').attr('d',arc({innerRadius:r0-2,outerRadius:R+4,startAngle:i*DA,endAngle:(i+1)*DA})).attr('fill','none').attr('stroke','#1C1B19').attr('stroke-width',4);};
+ state.draw(level);return state;
+}
+
+function keyChart(el,city,h){el.innerHTML='';
+ const st=sunburst(el,city,3,{size:440});const R0=216,r0=R0*.3,rw=(R0-r0)/3;
+ st.svg.attr('width',h*1400/560).attr('height',h).attr('viewBox','-30 -30 1400 560');
+ const g=st.g,F2=(t,x,y,o={})=>g.append('text').attr('x',x).attr('y',y).attr('font-size',o.fs||24).attr('font-weight',o.w||400).attr('fill',o.c||'#1C1B19').text(t);
+ const Ra=R0+12;[['heat',0,6],['health',7,8],['water',9,12]].forEach(([k,a,b])=>g.append('path').attr('d',d3.arc()({innerRadius:Ra,outerRadius:Ra+7,startAngle:a*DA+.03,endAngle:(b+1)*DA-.03})).attr('fill',GC[k]));
+ st.highlight(1);
+ const pt=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)],X=330;
+ const items=[
+  {p:pt(Ra+4,.25),y:-200,t:'The outer arcs group the hazards:',cat:true},
+  {p:pt(R0+4,1.5*DA),y:-135,t:'Each slice is one climate hazard'},
+  {p:pt(r0+2.5*rw,2.6*DA),y:-70,t:'Outer ring: a world 3°C warmer'},
+  {p:pt(r0+1.5*rw,3.4*DA),y:-15,t:'Middle ring: 2°C'},
+  {p:pt(r0+.5*rw,4.2*DA),y:40,t:'Inner ring: 1.5°C, about where we are now'},
+  {p:[-r0*.15,r0*.6],y:95,t:'Grey centre: 1995–2014, the recent past'}];
+ items.forEach(d=>{g.append('circle').attr('cx',d.p[0]).attr('cy',d.p[1]).attr('r',5).attr('fill','#1C1B19');
+  g.append('path').attr('d',`M${d.p[0]},${d.p[1]} L${X-60},${d.y-8} L${X-14},${d.y-8}`).attr('fill','none').attr('stroke','#1C1B19').attr('stroke-width',1.5);
+  const t=F2(d.t,X,d.y);if(d.cat){[['Heat','heat'],['Health','health'],['Water','water']].forEach(([n,k],i)=>t.append('tspan').attr('dx',i?18:10).attr('font-weight',700).attr('fill',GT[k]).text(n));}});
+ const gr=st.svg.select('defs').append('linearGradient').attr('id',st.id+'g');[[0,'#1F8A80'],[.4,'#E9E5DD'],[.7,'#EE8A63'],[1,'#8C1D18']].forEach(([o,c])=>gr.append('stop').attr('offset',o).attr('stop-color',c));
+ g.append('rect').attr('x',X).attr('y',150).attr('width',240).attr('height',22).attr('rx',4).attr('fill',`url(#${st.id}g)`);
+ F2('Colour: change from the recent past',X+260,168);
+ [['less',0],['no change',96],['more',240]].forEach(([t,x])=>F2(t,X+x,198,{fs:17,c:'#5C5A55'}).attr('text-anchor',x===0?'start':(x===240?'end':'middle')));
+ g.append('rect').attr('x',X).attr('y',222).attr('width',240).attr('height',22).attr('rx',4).attr('fill','#EE8A63');
+ g.append('rect').attr('x',X).attr('y',222).attr('width',240).attr('height',22).attr('rx',4).attr('fill',`url(#${st.id})`);
+ F2('Hatched: the three climate models disagree',X+260,240);
+ F2(`Example: ${city}. Every city's chart has the same layout.`,-R0,R0+52,{fs:18,c:'#8D8A83'});
+ return st;}
+function row(sel,level,size,opt={}){const el=document.querySelector(sel);el.innerHTML='';return CITIES.map(c=>{const f=document.createElement('div');f.className='cityfig';el.appendChild(f);const s=sunburst(f,c,level,{size,dashed:opt.dashed});const n=document.createElement('div');n.className='nm';n.textContent=c;if(opt.small)n.style.fontSize='22px';f.appendChild(n);return s;});}
+
+function legend(sel,items){document.querySelector(sel).innerHTML=items.map(([sw,t])=>`<span>${sw}${t}</span>`).join('');}
+const swCentre='<i style="width:22px;height:22px;border-radius:50%;background:#BDBAB2"></i>';
+const swRing='<i style="width:44px;height:14px;border-radius:3px;background:linear-gradient(90deg,#1F8A80,#E9E5DD,#EE8A63,#8C1D18)"></i>';
+const swHatch='<i style="width:22px;height:22px;background:repeating-linear-gradient(45deg,#EE8A63 0 4px,rgba(28,27,25,.55) 4px 6px)"></i>';
+
+const row0=row('#row0',0,250);
+let attractLv=0;setInterval(()=>{attractLv=(attractLv+1)%4;row0.forEach(s=>s.draw(attractLv));},1400);
+
+keyChart(document.getElementById('key1'),'Sydney',530);
+row('#row3',2,250);
+legend('#leg3',[[swHatch,'Hatched: the three models disagree on the direction of change'],[swRing,'Colour: change from 1995–2014']]);
+(function(){const el=document.querySelector('#row4');CITIES.forEach(c=>{const f=document.createElement('div');f.className='cityfig';el.appendChild(f);sunburst(f,c,3,{size:190});const n=document.createElement('div');n.className='nm';n.style.fontSize='22px';n.textContent=c;f.appendChild(n);});})();
+
+(function agreement(){
+ const groups=['heat','health','water'],res=[];
+ groups.forEach(g=>LV.forEach((l,j)=>{let tot=0,ag=0;CITIES.forEach(c=>H.filter(h=>h.group===g).forEach(h=>{const x=V[c][h.key];if(x.base===0&&x['l'+l]===0)return;tot++;ag+=x['agree'+l]?1:0;}));res.push({g,j,p:ag/tot,ag,tot});}));
+ const W=1380,Hh=500,svg=d3.select('#agree').append('svg').attr('width',W).attr('height',Hh+80);
+  const gw=W/3,bw=110,y=d3.scaleLinear([0,1],[Hh,50]);
+ groups.forEach((g,gi)=>{const x0=gi*gw+(gw-(3*bw+40))/2;
+  res.filter(r=>r.g===g).forEach(r=>{const x=x0+r.j*(bw+20);
+   svg.append('rect').attr('x',x).attr('y',y(r.p)).attr('width',bw).attr('height',Hh-y(r.p)).attr('rx',6).attr('fill',GC[g]).attr('opacity',.45+.27*r.j);
+   svg.append('text').attr('x',x+bw/2).attr('y',y(r.p)-12).attr('text-anchor','middle').attr('font-size',30).attr('font-weight',600).attr('fill','#1C1B19').text(Math.round(r.p*100)+'%');
+   svg.append('text').attr('x',x+bw/2).attr('y',Hh+30).attr('text-anchor','middle').attr('font-size',22).attr('fill','#5C5A55').text(['1.5°C','2°C','3°C'][r.j]);});
+  svg.append('text').attr('x',x0+(3*bw+40)/2).attr('y',Hh+72).attr('text-anchor','middle').attr('font-size',30).attr('font-weight',600).attr('fill',GT[g]).text(g[0].toUpperCase()+g.slice(1));});
+ svg.append('line').attr('x1',0).attr('x2',W).attr('y1',Hh).attr('y2',Hh).attr('stroke','#C9C3B8');
+})();
+
+(function zoom(){
+ const W=1220,Hh=470,m={l:90,r:400,t:20,b:40};
+ const svg=d3.select('#zoomwrap').append('svg').attr('width',W).attr('height',Hh);
+ const y=d3.scaleLinear([1.0,2.5],[Hh-m.b,m.t]),x0=m.l,x1=W-m.r;
+ [1.5,2.0].forEach(v=>{svg.append('line').attr('x1',x0).attr('x2',x1).attr('y1',y(v)).attr('y2',y(v)).attr('stroke',v===2?'#1C1B19':'#C9C3B8').attr('stroke-dasharray',v===2?'8 6':null);svg.append('text').attr('x',x0-14).attr('y',y(v)+6).attr('text-anchor','end').attr('font-size',20).attr('fill','#5C5A55').text(v.toFixed(1)+'°C');});
+ const pts=d3.range(0,61).map(i=>[x0+i/60*(x1-x0),1.78+.27*Math.sin(i/3.6)+.14*Math.sin(i/1.5)+i*.004]);
+ const steps=[
+  {g:svg.append('g'),lab:'Daily · peak 2.3°C on 28 Nov',v:2.3,draw:g=>{g.append('path').attr('d',d3.line()(pts.map(p=>[p[0],y(Math.min(2.3,p[1]))]))).attr('fill','none').attr('stroke','#8D8A83').attr('stroke-width',3).attr('stroke-dasharray','2 7').attr('stroke-linecap','round');g.append('text').attr('x',x0+6).attr('y',Hh-m.b-10).attr('font-size',15).attr('fill','#8D8A83').text('Shape only: daily Copernicus series to be added');}},
+  {g:svg.append('g'),lab:'November average · 2.05°C',v:2.05},
+  {g:svg.append('g'),lab:'2026 so far · about 1.6°C',v:1.6},
+  {g:svg.append('g'),lab:'Long-term warming · about 1.4°C',v:1.4,strong:true}];
+ steps.forEach((s,i)=>{if(s.draw)s.draw(s.g);else s.g.append('line').attr('x1',x0).attr('x2',x1).attr('y1',y(s.v)).attr('y2',y(s.v)).attr('stroke',s.strong?'#1C1B19':'#5C5A55').attr('stroke-width',s.strong?7:5);
+  s.g.append('text').attr('x',x1+20).attr('y',y(s.v)+7).attr('font-size',20).attr('font-weight',s.strong?600:400).attr('fill','#1C1B19').text(s.lab);s.g.attr('opacity',0);});
+ let k=0;const show=()=>steps.forEach((s,i)=>s.g.transition().duration(600).attr('opacity',i>k?0:(i===k?1:.3)));
+ window.resetZoom=()=>{k=0;show();d3.select('#zoomBtn').text('Zoom out');};
+ d3.select('#zoomBtn').on('click',()=>{k=(k+1)%4;show();d3.select('#zoomBtn').text(k===3?'Start again':'Zoom out');});
+ show();
+})();
+
+(function tiles(){const el=document.getElementById('tiles');CITIES.forEach(c=>{const t=document.createElement('div');t.className='tile';el.appendChild(t);sunburst(t,c,3,{size:270});const d=V[c].Tmax95pctl_days;
+ t.insertAdjacentHTML('beforeend',`<div class="nm">${c}</div><div class="num">+${Math.round(d.d30)} unusually hot days a year by 3°C</div>`);
+ t.addEventListener('click',()=>{openCity(c);go('s5b');});});})();
+
+let city='Sydney',cityLv=3,big,endFig;
+row('#endFig',2,190,{dashed:true});
+const CARD_LBL={Tmax95pctl_days:'unusually hot days a year',CDD21:'cooling demand (degree-days)',Tmax35_days:'days a year at 35°C or more',Tmax_highest:'°C on the hottest day of the year',heatwave_count:'heatwaves a year',heatwave_duration:'days in the longest heatwave',drought_days:'drought days a year'};
+function cards(){const keys=['Tmax95pctl_days','CDD21',SPECIES[city].key];const lv=cityLv;
+ keys.forEach((k,i)=>{const x=V[city][k],b=x.base,v=lv?x['l'+LV[lv-1]]:b;document.getElementById('n'+i).textContent=lv?`${fmt(b,k)} → ${fmt(v,k)}`:fmt(b,k);
+  document.getElementById('l'+i).textContent=CARD_LBL[k]+(lv?` · today → ${['1.5','2','3'][lv-1]}°C`:' · 1995–2014');});}
+function hazText(k){const x=V[city][k],h=H.find(h=>h.key===k),u=UNIT[k]?' '+UNIT[k]:(k==='heatwave_duration'||k.includes('days')?' days':'');
+ const lv=cityLv||3,lt=['1.5','2','3'][lv-1],agTxt=x['agree'+LV[lv-1]]?`All three models agree at ${lt}°C.`:`The models disagree at ${lt}°C.`;
+ return `<b>${SHORT[k]}:</b> ${DEF[k]}<br>${city}: ${fmt(x.base,k)} → ${fmt(x.l15,k)} → ${fmt(x.l20,k)} → ${fmt(x.l30,k)}${u} (today → 1.5 → 2 → 3°C). ${agTxt}`;}
+function openCity(c){city=c;cityLv=3;document.getElementById('cityName').textContent=c;
+ const L=document.getElementById('cityLeft');L.innerHTML='';
+ big=sunburst(L,c,3,{size:450,labels:true,pad:250,fs:20,w:950,h:950,onLabel:(k,i)=>{document.getElementById('hazText').innerHTML=hazText(k);big.highlight(i);}});
+ L.querySelector('svg').setAttribute('height',680);L.querySelector('svg').setAttribute('viewBox','0 135 950 680');
+ const sp=SPECIES[c],si=KEYS.indexOf(sp.key);big.highlight(si);
+ document.getElementById('spKey').textContent='What it means for our ecosystem: '+sp.sp;
+ document.getElementById('spText').innerHTML=sp.panel+` <span style="color:#8D8A83">Linked hazard: ${SHORT[sp.key]}.</span>`;
+ document.getElementById('hazText').innerHTML='Tap a hazard name around the sunburst.';
+ ringBtns();cards();
+ }
+function ringBtns(){const el=document.getElementById('ringBtns');el.innerHTML='';['Today','1.5°C','2°C','3°C'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(i===cityLv)b.className='on';b.onclick=()=>{cityLv=i;big.draw(i,city);ringBtns();cards();};el.appendChild(b);});}
+
+(function gap(){const W=1060,Hh=210,svg=d3.select('#gapChart').append('svg').attr('width',W).attr('height',Hh);
+ const x=d3.scaleLinear([0,80],[20,W-40]),y=70;
+ svg.append('rect').attr('x',x(0)).attr('y',y).attr('width',x(80)-x(0)).attr('height',36).attr('rx',18).attr('fill','#E7E2D9');
+ svg.append('rect').attr('x',x(0)).attr('y',y).attr('width',x(25.3)-x(0)).attr('height',36).attr('rx',18).attr('fill','#5C5A55');
+ svg.append('rect').attr('x',x(62)).attr('y',y-6).attr('width',x(70)-x(62)).attr('height',48).attr('rx',6).attr('fill','#1F8A80');
+ svg.append('line').attr('x1',x(48)).attr('x2',x(48)).attr('y1',y-14).attr('y2',y+50).attr('stroke','#8C1D18').attr('stroke-width',5);
+ const lab=(xv,yy,t,c,a)=>svg.append('text').attr('x',x(xv)).attr('y',yy).attr('text-anchor',a||'middle').attr('font-size',20).attr('fill',c||'#1C1B19').text(t);
+ lab(25.3,y-18,'Now: 25% below 2005','#5C5A55');lab(48,y+80,'2035 projection: 48%','#8C1D18');lab(66,y-18,'2035 target: 62–70%','#1F8A80');
+ [0,20,40,60,80].forEach(v=>lab(v,y+130,v+'%','#8D8A83'));lab(40,y+160,'Emissions cut below 2005 levels','#8D8A83');})();
+
+const dots=document.getElementById('dots');ORDER.slice(1).forEach(()=>dots.appendChild(document.createElement('span')));
+let cur='s0';
+function go(id){if(id==='s5b'&&!big)openCity(city);
+ document.getElementById('keyOverlay').classList.remove('on');document.getElementById('agreeOverlay').classList.remove('on');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));cur=id;const i=ORDER.indexOf(id==='s5b'?'s5a':id);
+ [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i-1));dots.style.visibility=i?'visible':'hidden';
+ document.getElementById('source').textContent=SOURCES[id]||'';
+ const bk=document.getElementById('back');bk.style.visibility=i?'visible':'hidden';bk.textContent=id==='s5b'?'Back to all cities':'Back';bk.classList.toggle('fill',id==='s5b');
+ const nx=document.getElementById('next');nx.style.visibility=(i===0||i===ORDER.length-1)?'hidden':'visible';nx.style.display=id==='s5b'?'none':'';
+ nx.textContent='Next';nx.disabled=false;
+ document.getElementById('restart').style.visibility=i?'visible':'hidden';
+ if(id==='s2'&&window.resetZoom)resetZoom();if(id==='s4')agreeShow(false);}
+function agreeShow(on){document.getElementById('agreeOverlay').classList.toggle('on',on);}
+document.getElementById('agreeOverlay').onclick=e=>{if(e.target.id==='agreeOverlay')agreeShow(false);};
+document.getElementById('agreeBtn').onclick=()=>agreeShow(true);document.getElementById('agreeClose').onclick=()=>agreeShow(false);
+document.getElementById('begin').onclick=()=>go('s2');
+document.getElementById('next').onclick=()=>{const i=ORDER.indexOf(cur);if(i<ORDER.length-1)go(ORDER[i+1]);};
+document.getElementById('back').onclick=()=>{if(cur==='s5b')return go('s5a');const i=ORDER.indexOf(cur);if(i>0)go(ORDER[i-1]);};
+document.getElementById('restart').onclick=()=>go('s0');
+document.getElementById('allCities').onclick=()=>go('s5a');
+document.getElementById('howBtn').onclick=()=>{keyChart(document.getElementById('key2'),city,550);document.getElementById('keyOverlay').classList.add('on');};
+const keyOff=()=>document.getElementById('keyOverlay').classList.remove('on');document.getElementById('keyClose').onclick=keyOff;document.getElementById('keyOverlay').onclick=e=>{if(e.target.id==='keyOverlay')keyOff();};
+let idle;const poke=()=>{clearTimeout(idle);idle=setTimeout(()=>go('s0'),90000);};['click','touchstart'].forEach(e=>document.addEventListener(e,poke));
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+const q=new URLSearchParams(location.search);if(q.get('city')&&CITIES.includes(q.get('city')))city=q.get('city');
+go(q.get('s')&&ORDER.includes(q.get('s'))?q.get('s'):'s0');
+</script>
+</body>
+</html>
